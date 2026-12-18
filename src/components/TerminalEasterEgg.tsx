@@ -35,26 +35,80 @@ export function TerminalEasterEgg() {
     toggleGridOverlay,
     setSecretNoteOpen,
     navigateWithEditorialTransition,
+    setScrollLocked,
   } = usePortfolio();
 
   const [input, setInput] = useState("");
   const [logs, setLogs] = useState<LogLine[]>(INITIAL_LOGS);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const prevFocusRef = useRef<HTMLElement | null>(null);
+  const wasOpenRef = useRef(false);
+  const skipRestoreFocusRef = useRef(false);
 
   useEffect(() => {
-    if (terminalOpen) {
-      setTimeout(() => inputRef.current?.focus(), 40);
+    if (!terminalOpen) {
+      if (wasOpenRef.current) {
+        wasOpenRef.current = false;
+        if (!skipRestoreFocusRef.current) {
+          prevFocusRef.current?.focus();
+        }
+        skipRestoreFocusRef.current = false;
+        prevFocusRef.current = null;
+      }
+      return;
     }
-  }, [terminalOpen]);
+
+    wasOpenRef.current = true;
+    skipRestoreFocusRef.current = false;
+    prevFocusRef.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+    setScrollLocked(true);
+
+    const focusTimer = window.setTimeout(() => {
+      inputRef.current?.focus();
+    }, 50);
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setTerminalOpen(false);
+        return;
+      }
+
+      if (e.key === "Tab" && panelRef.current) {
+        const focusables = panelRef.current.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener("keydown", onKeyDown);
+      setScrollLocked(false);
+    };
+  }, [terminalOpen, setScrollLocked, setTerminalOpen]);
 
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [logs]);
-
-  if (!terminalOpen) return null;
 
   const pushLog = (items: Array<Omit<LogLine, "id">>) => {
     const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -132,6 +186,7 @@ export function TerminalEasterEgg() {
           pushLog([
             { kind: "accent", text: `Opening dossier ${match.number} // ${match.title}...` },
           ]);
+          skipRestoreFocusRef.current = true;
           setTerminalOpen(false);
           navigateWithEditorialTransition(`/work/${match.slug}`, `CASE ${match.number} // ${match.title}`);
         }
@@ -202,14 +257,24 @@ export function TerminalEasterEgg() {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#171717]/65 flex items-end sm:items-center justify-center p-3 sm:p-6"
+      className={`fixed inset-0 z-50 bg-[#171717]/65 flex items-end sm:items-center justify-center p-3 sm:p-6 transition-[opacity,visibility] duration-220 ease-[var(--ease-editorial)] ${
+        terminalOpen
+          ? "visible opacity-100 pointer-events-auto"
+          : "invisible opacity-0 pointer-events-none"
+      }`}
       role="dialog"
       aria-modal="true"
+      aria-hidden={!terminalOpen}
       aria-label="Interactive portfolio terminal"
       onClick={() => setTerminalOpen(false)}
     >
       <div
-        className="w-full max-w-2xl bg-[#141413] text-[#F4F1E9] border border-[#D7FF3F] shadow-[8px_8px_0px_#171717] overflow-hidden"
+        ref={panelRef}
+        className={`w-full max-w-2xl bg-[#141413] text-[#F4F1E9] border border-[#D7FF3F] shadow-[8px_8px_0px_#171717] overflow-hidden transition-[transform,opacity] duration-250 ease-[var(--ease-editorial)] ${
+          terminalOpen
+            ? "opacity-100 translate-y-0 scale-100"
+            : "opacity-0 translate-y-3 scale-[0.985]"
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-4 py-2.5 border-b border-[#F4F1E9]/20 bg-[#1E1E1C]">
@@ -223,14 +288,14 @@ export function TerminalEasterEgg() {
             <button
               type="button"
               onClick={toggleSpecimenMode}
-              className="font-mono-tech text-[10px] tracking-[0.12em] uppercase px-2 py-0.5 border border-[#F4F1E9]/30 hover:border-[#D7FF3F] hover:text-[#D7FF3F]"
+              className="font-mono-tech text-[10px] tracking-[0.12em] uppercase px-2 py-0.5 border border-[#F4F1E9]/30 hover:border-[#D7FF3F] hover:text-[#D7FF3F] transition-colors"
             >
               {specimenMode ? "PAPER" : "SPECIMEN"}
             </button>
             <button
               type="button"
               onClick={toggleGridOverlay}
-              className="font-mono-tech text-[10px] tracking-[0.12em] uppercase px-2 py-0.5 border border-[#F4F1E9]/30 hover:border-[#D7FF3F] hover:text-[#D7FF3F]"
+              className="font-mono-tech text-[10px] tracking-[0.12em] uppercase px-2 py-0.5 border border-[#F4F1E9]/30 hover:border-[#D7FF3F] hover:text-[#D7FF3F] transition-colors"
             >
               GRID {gridOverlay ? "ON" : "OFF"}
             </button>
@@ -238,7 +303,7 @@ export function TerminalEasterEgg() {
               type="button"
               onClick={() => setTerminalOpen(false)}
               aria-label="Close terminal"
-              className="text-[#F4F1E9]/70 hover:text-[#D7FF3F]"
+              className="text-[#F4F1E9]/70 hover:text-[#D7FF3F] transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -247,6 +312,7 @@ export function TerminalEasterEgg() {
 
         <div
           ref={scrollRef}
+          data-lenis-prevent
           className="h-72 overflow-y-auto p-4 space-y-2.5 font-mono-tech text-xs leading-relaxed"
         >
           {logs.map((entry) => (
@@ -281,7 +347,7 @@ export function TerminalEasterEgg() {
             onChange={(e) => setInput(e.target.value)}
             placeholder="help, ls, open supply-view, mode grid..."
             aria-label="Terminal command input"
-            className="w-full bg-transparent text-[#F4F1E9] placeholder:text-[#858585] font-mono-tech text-xs focus:outline-none"
+            className="w-full bg-transparent text-[#F4F1E9] placeholder:text-[#8E8A82] font-mono-tech text-xs focus:outline-none"
           />
         </form>
       </div>

@@ -38,6 +38,8 @@ export const TOOLBOX_SECTION = {
         { name: "Delta Lake", context: "ACID storage & Bronze-Silver-Gold layers" },
         { name: "ETL", context: "Ingestion, transformation & data quality gates" },
         { name: "Data Pipelines", context: "Automated, observable end-to-end flows" },
+        { name: "Tableau", context: "Executive dashboards & KPI anomaly tracking" },
+        { name: "Power BI", context: "Operational BI reporting & semantic datasets" },
       ],
     },
     {
@@ -61,6 +63,8 @@ export const TOOLBOX_SECTION = {
         { name: "Computer Vision", context: "OpenCV & DINOv2 deduplication pipelines" },
         { name: "Semantic Search", context: "Similarity matching & hybrid rules" },
         { name: "PyTorch / TensorFlow", context: "Model experimentation & inference" },
+        { name: "Scikit-Learn", context: "Classical ML, clustering & evaluation pipelines" },
+        { name: "LangChain", context: "Structured chains, tool calling & retrieval flows" },
       ],
     },
     {
@@ -69,6 +73,9 @@ export const TOOLBOX_SECTION = {
       annotation: "Interfaces, APIs, containers, and reproducible delivery.",
       items: [
         { name: "FastAPI", context: "Async APIs & WebSocket backends" },
+        { name: "REST APIs", context: "Typed service contracts & integration endpoints" },
+        { name: "PostgreSQL", context: "Relational modeling, indexing & analytical SQL" },
+        { name: "MongoDB", context: "Document storage for flexible application schemas" },
         { name: "Streamlit", context: "Snowflake-native & analytical interfaces" },
         { name: "React / Next.js", context: "Interactive web applications" },
         { name: "Docker", context: "Containerized services & local parity" },

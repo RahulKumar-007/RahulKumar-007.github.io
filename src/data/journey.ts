@@ -31,6 +31,7 @@ export const JOURNEY_SECTION: {
       period: "2022 – 05/2026",
       location: "Mohali, India",
       kind: "EDUCATION",
+      isPlaceholder: false,
       summary:
         "Undergraduate studies in computer science, machine learning, and systems engineering — building the mathematical and software foundation behind later data and AI work.",
       highlights: [
@@ -47,6 +48,7 @@ export const JOURNEY_SECTION: {
       period: "06/2025 – 07/2025",
       location: "India",
       kind: "INTERNSHIP",
+      isPlaceholder: false,
       summary:
         "Investigated user behavior across Desktop PWA and SEO/SEM funnels while applying computer vision embeddings to travel inventory quality and ad-tech workflows.",
       highlights: [
@@ -64,6 +66,7 @@ export const JOURNEY_SECTION: {
       period: "01/2026 – 08/2026",
       location: "India",
       kind: "FULL-TIME",
+      isPlaceholder: false,
       summary:
         "Built and deployed an end-to-end cloud data platform on Azure using Medallion Architecture (Bronze-Silver-Gold) with PySpark, Databricks, and Delta Lake.",
       highlights: [
@@ -81,6 +84,7 @@ export const JOURNEY_SECTION: {
       period: "09/2026 – Present",
       location: "India",
       kind: "FULL-TIME",
+      isPlaceholder: false,
       summary:
         "Working across enterprise data platforms, governed semantic layers, natural-language AI analytics, and Snowflake Native FinOps tooling.",
       highlights: [

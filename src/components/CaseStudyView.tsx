@@ -1,12 +1,38 @@
 "use client";
 
-import React from "react";
+import React, { useLayoutEffect, useRef } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import gsap from "gsap";
+import { ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, Mail } from "lucide-react";
+import { PROFILE } from "@/data/profile";
 import { ProjectCaseStudy } from "@/data/projects";
 import { usePortfolio } from "./PortfolioContext";
 import { InteractiveArchitectureDiagram } from "./InteractiveArchitectureDiagram";
 import { MarginNote } from "./MarginNote";
+
+type ExtendedProject = ProjectCaseStudy & {
+  altText?: string;
+  proofMetric?: string;
+  cardSummary?: string;
+  links?: { label: string; url: string }[];
+  lastUpdated?: string;
+};
+
+const IMAGE_DIMENSIONS: Record<string, { width: number; height: number }> = {
+  "supply-view": { width: 1248, height: 832 },
+  "snowflake-finops": { width: 864, height: 1152 },
+  "os-agent": { width: 1024, height: 1024 },
+  "semantic-ad-generation": { width: 1248, height: 832 },
+  unpackr: { width: 1248, height: 832 },
+  myvcs: { width: 1024, height: 1024 },
+};
+
+function getDimensions(project: ProjectCaseStudy) {
+  if (IMAGE_DIMENSIONS[project.slug]) return IMAGE_DIMENSIONS[project.slug];
+  if (project.aspectRatio === "portrait") return { width: 864, height: 1152 };
+  if (project.aspectRatio === "square") return { width: 1024, height: 1024 };
+  return { width: 1248, height: 832 };
+}
 
 interface CaseStudyViewProps {
   project: ProjectCaseStudy;
@@ -19,7 +45,33 @@ export function CaseStudyView({
   prevProject,
   nextProject,
 }: CaseStudyViewProps) {
-  const { navigateWithEditorialTransition } = usePortfolio();
+  const { reducedMotion, navigateWithEditorialTransition } = usePortfolio();
+  const headerRef = useRef<HTMLElement | null>(null);
+  const ext = project as ExtendedProject;
+  const dims = getDimensions(project);
+  const projectLinks =
+    Array.isArray(ext.links) && ext.links.length > 0
+      ? ext.links
+      : project.externalUrl
+      ? [{ label: "VIEW SOURCE ON GITHUB", url: project.externalUrl }]
+      : [];
+  const altText = ext.altText ?? `${project.title} — ${project.coverCaption}`;
+
+  useLayoutEffect(() => {
+    if (reducedMotion || !headerRef.current) return;
+
+    const ctx = gsap.context(() => {
+      gsap.from(".case-hero-item", {
+        y: 14,
+        duration: 0.5,
+        stagger: 0.06,
+        ease: "power3.out",
+        clearProps: "transform",
+      });
+    }, headerRef);
+
+    return () => ctx.revert();
+  }, [reducedMotion, project.slug]);
 
   const handleTransitionLink = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -34,47 +86,59 @@ export function CaseStudyView({
   };
 
   return (
-    <article className="pb-20">
+    <article className="pb-16">
       {/* Top Case Study Folio Bar */}
       <div className="border-b border-[var(--rule-strong)] bg-[var(--bg-paper-alt)]/40">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-4 flex flex-wrap items-center justify-between gap-4">
           <Link
             href="/#work"
-            onClick={(e) => handleTransitionLink(e, "/#work", "RETURNING TO INDEX")}
             data-cursor="BACK"
-            className="inline-flex items-center gap-2 font-mono-tech text-xs tracking-[0.14em] uppercase hover:bg-[#D7FF3F] hover:text-[#171717] px-2 py-1 border border-transparent hover:border-[#171717] transition-colors"
+            className="inline-flex items-center gap-2 font-mono-tech text-xs tracking-[0.14em] uppercase hover:bg-[var(--accent-lime)] hover:text-[#171717] px-2 py-1 border border-transparent hover:border-[#171717] transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             <span>BACK TO SELECTED WORKS</span>
           </Link>
 
-          <div className="flex items-center gap-4 font-mono-tech text-[11px] tracking-[0.16em] uppercase text-[var(--ink-secondary)]">
+          <div className="flex flex-wrap items-center gap-4 font-mono-tech text-[11px] tracking-[0.16em] uppercase text-[var(--ink-secondary)]">
             <span>CASE DOSSIER // {project.number}</span>
             <span className="hidden sm:inline">{project.period}</span>
+            {ext.lastUpdated && (
+              <span className="hidden md:inline text-[10px] text-[var(--ink-muted)]">
+                UPDATED {ext.lastUpdated}
+              </span>
+            )}
           </div>
         </div>
       </div>
 
       {/* Hero Spread */}
-      <header className="border-b border-[var(--rule-strong)] py-12 sm:py-16 lg:py-20">
+      <header
+        ref={headerRef}
+        className="border-b border-[var(--rule-strong)] py-12 sm:py-16 lg:py-20"
+      >
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
-          <div className="flex flex-wrap items-center gap-3 mb-6">
-            <span className="font-mono-tech text-[10px] tracking-[0.18em] uppercase px-2.5 py-1 bg-[#D7FF3F] text-[#171717] border border-[#171717]">
+          <div className="case-hero-item flex flex-wrap items-center gap-3 mb-6">
+            <span className="font-mono-tech text-[10px] tracking-[0.18em] uppercase px-2.5 py-1 bg-[var(--accent-lime)] text-[#171717] border border-[#171717]">
               PROJECT {project.number}
             </span>
             <span className="font-mono-tech text-[11px] tracking-[0.14em] uppercase text-[var(--ink-secondary)]">
               {project.category}
             </span>
-            <span className="font-mono-tech text-[11px] tracking-[0.14em] uppercase text-[#E34234]">
+            <span className="font-mono-tech text-[11px] tracking-[0.14em] uppercase text-[var(--accent-red-text,var(--accent-red))]">
               {project.contextTag}
             </span>
+            {ext.proofMetric && (
+              <span className="font-mono-tech text-[10px] tracking-[0.14em] uppercase px-2.5 py-1 border border-[var(--ink-primary)] bg-[var(--bg-paper-alt)]">
+                {ext.proofMetric}
+              </span>
+            )}
           </div>
 
-          <h1 className="font-display text-[clamp(2.75rem,8vw,6.5rem)] leading-[0.9] tracking-[-0.03em] uppercase mb-5">
+          <h1 className="case-hero-item font-display text-[clamp(2.75rem,8vw,6.5rem)] leading-[0.9] tracking-[-0.03em] uppercase mb-5">
             {project.title}
           </h1>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end pt-4 border-t border-[var(--rule-hairline)]">
+          <div className="case-hero-item grid grid-cols-1 lg:grid-cols-12 gap-8 items-end pt-4 border-t border-[var(--rule-hairline)]">
             <div className="lg:col-span-7 space-y-4">
               <p className="font-serif-editorial italic text-2xl sm:text-3xl text-[var(--ink-secondary)] leading-snug">
                 {project.subtitle}
@@ -91,17 +155,27 @@ export function CaseStudyView({
               <p className="font-sans text-xs sm:text-sm leading-relaxed text-[var(--ink-secondary)]">
                 {project.ownershipNote}
               </p>
-              {project.externalUrl && (
-                <a
-                  href={project.externalUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-cursor="EXTERNAL ↗"
-                  className="inline-flex items-center gap-1.5 font-mono-tech text-xs tracking-[0.14em] uppercase px-3.5 py-2 border border-[var(--ink-primary)] bg-[#171717] text-[#F4F1E9] hover:bg-[#D7FF3F] hover:text-[#171717] self-start mt-1 transition-colors"
-                >
-                  <span>INSPECT REPOSITORY PROFILE</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </a>
+
+              {projectLinks.length > 0 && (
+                <div className="flex flex-wrap gap-2 mt-1">
+                  {projectLinks.map((lnk, idx) => (
+                    <a
+                      key={lnk.url}
+                      href={lnk.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-cursor="EXTERNAL ↗"
+                      className={`inline-flex items-center gap-1.5 font-mono-tech text-xs tracking-[0.14em] uppercase px-3.5 py-2 border border-[var(--ink-primary)] transition-colors ${
+                        idx === 0
+                          ? "bg-[var(--ink-primary)] text-[var(--bg-paper)] hover:bg-[var(--accent-lime)] hover:text-[#171717] hover:border-[#171717]"
+                          : "bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:bg-[var(--accent-lime)] hover:text-[#171717] hover:border-[#171717]"
+                      }`}
+                    >
+                      <span>{lnk.label}</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </a>
+                  ))}
+                </div>
               )}
             </div>
           </div>
@@ -119,12 +193,24 @@ export function CaseStudyView({
                   : "bg-[#F4F1E9]"
               }`}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={project.coverImage}
-                alt={`${project.title} editorial artwork`}
-                className="w-full max-h-[620px] object-contain mx-auto block"
-              />
+              <div
+                className={`w-full mx-auto ${
+                  project.aspectRatio === "portrait"
+                    ? "max-w-[480px] aspect-[3/4]"
+                    : project.aspectRatio === "square"
+                    ? "max-w-[620px] aspect-square"
+                    : "max-w-[960px] aspect-[3/2]"
+                }`}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={project.coverImage}
+                  alt={altText}
+                  width={dims.width}
+                  height={dims.height}
+                  className="w-full h-full object-contain block"
+                />
+              </div>
             </div>
             <figcaption className="px-4 sm:px-6 py-3 border-t border-[var(--ink-primary)] flex flex-wrap items-center justify-between gap-3">
               <span className="font-mono-tech text-[10px] tracking-[0.15em] uppercase text-[var(--ink-secondary)]">
@@ -148,7 +234,7 @@ export function CaseStudyView({
       <section className="border-b border-[var(--rule-hairline)] py-12 sm:py-16">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-10">
           <div className="lg:col-span-5 space-y-6">
-            <span className="font-mono-tech text-[10px] tracking-[0.18em] uppercase text-[#E34234] block">
+            <span className="font-mono-tech text-[10px] tracking-[0.18em] uppercase text-[var(--accent-red-text,var(--accent-red))] block">
               THESIS
             </span>
             <blockquote className="font-serif-editorial text-2xl sm:text-3xl leading-[1.2] tracking-tight">
@@ -177,7 +263,7 @@ export function CaseStudyView({
               <h2 className="font-mono-tech text-[11px] tracking-[0.18em] uppercase text-[var(--ink-secondary)] mb-4">
                 01 // ROLE &amp; ENGINEERING CONTRIBUTIONS
               </h2>
-              <ul className="space-y-3 border-l-2 border-[#D7FF3F] pl-4 sm:pl-6">
+              <ul className="space-y-3 border-l-2 border-[var(--accent-lime)] pl-4 sm:pl-6">
                 {project.roleAndContributions.map((item) => (
                   <li
                     key={item}
@@ -199,7 +285,7 @@ export function CaseStudyView({
                     key={item}
                     className="font-sans text-sm sm:text-base leading-relaxed flex items-start gap-3"
                   >
-                    <span className="font-mono-tech text-xs text-[#E34234] mt-1">
+                    <span className="font-mono-tech text-xs text-[var(--accent-red-text,var(--accent-red))] mt-1">
                       0{i + 1}
                     </span>
                     <span>{item}</span>
@@ -273,24 +359,25 @@ export function CaseStudyView({
               </ul>
             </div>
 
-            {/* Editable Placeholders Block */}
-            {project.editablePlaceholders.length > 0 && (
-              <div className="border border-dashed border-[var(--ink-primary)] p-5 bg-[var(--bg-paper-alt)]/40 space-y-3">
-                <span className="font-mono-tech text-[10px] tracking-[0.18em] uppercase text-[#E34234] block">
-                  CONFIGURABLE METADATA (SRC/DATA/PROJECTS.TS)
-                </span>
-                {project.editablePlaceholders.map((ph) => (
-                  <div key={ph.field} className="space-y-0.5">
-                    <p className="font-mono-tech text-[10px] uppercase text-[var(--ink-primary)] font-semibold">
-                      {ph.field}
-                    </p>
-                    <p className="font-sans text-xs text-[var(--ink-secondary)]">
-                      {ph.placeholder}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            )}
+            {/* Editable Placeholders Block (development-only) */}
+            {process.env.NODE_ENV !== "production" &&
+              project.editablePlaceholders.length > 0 && (
+                <div className="border border-dashed border-[var(--ink-primary)] p-5 bg-[var(--bg-paper-alt)]/40 space-y-3">
+                  <span className="font-mono-tech text-[10px] tracking-[0.18em] uppercase text-[var(--accent-red-text,var(--accent-red))] block">
+                    CONFIGURABLE METADATA (SRC/DATA/PROJECTS.TS)
+                  </span>
+                  {project.editablePlaceholders.map((ph) => (
+                    <div key={ph.field} className="space-y-0.5">
+                      <p className="font-mono-tech text-[10px] uppercase text-[var(--ink-primary)] font-semibold">
+                        {ph.field}
+                      </p>
+                      <p className="font-sans text-xs text-[var(--ink-secondary)]">
+                        {ph.placeholder}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
           </div>
         </div>
       </section>
@@ -333,7 +420,7 @@ export function CaseStudyView({
             }
             data-cursor="NEXT →"
             data-cursor-tone="accent"
-            className="group border border-[var(--ink-primary)] bg-[#171717] text-[#F4F1E9] hover:bg-[#D7FF3F] hover:text-[#171717] p-6 flex flex-col justify-between gap-3 text-right transition-colors"
+            className="group border border-[var(--ink-primary)] bg-[var(--ink-primary)] text-[var(--bg-paper)] hover:bg-[var(--accent-lime)] hover:text-[#171717] hover:border-[#171717] p-6 flex flex-col justify-between gap-3 text-right transition-colors"
           >
             <span className="inline-flex items-center justify-end gap-2 font-mono-tech text-[10px] tracking-[0.16em] uppercase opacity-75">
               <span>NEXT CASE // {nextProject.number}</span>
@@ -345,6 +432,70 @@ export function CaseStudyView({
           </Link>
         </div>
       </nav>
+
+      {/* Compact Editorial Footer / Contact CTA Strip */}
+      <footer className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 mt-12 pt-8 border-t border-[var(--rule-strong)]">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-1">
+            <p className="font-mono-tech text-[10px] tracking-[0.18em] uppercase text-[var(--accent-red-text,var(--accent-red))]">
+              CONNECT // {PROFILE.engineerName}
+            </p>
+            <p className="font-serif-editorial italic text-xl sm:text-2xl text-[var(--ink-secondary)]">
+              Want to discuss this architecture or a similar systems problem?
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 sm:gap-5 font-mono-tech text-[11px] tracking-[0.14em] uppercase">
+            <a
+              href={`mailto:${PROFILE.contact.email}`}
+              data-cursor="MAILTO ↗"
+              className="editorial-link text-[var(--ink-primary)]"
+            >
+              <Mail className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>EMAIL</span>
+            </a>
+            <a
+              href={PROFILE.contact.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-cursor="GITHUB ↗"
+              className="editorial-link text-[var(--ink-primary)]"
+            >
+              <span>GITHUB</span>
+              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </a>
+            <a
+              href={PROFILE.contact.linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-cursor="LINKEDIN ↗"
+              className="editorial-link text-[var(--ink-primary)]"
+            >
+              <span>LINKEDIN</span>
+              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </a>
+            <a
+              href={PROFILE.contact.resumePath}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-cursor="RESUME ↗"
+              data-cursor-tone="accent"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[var(--accent-lime)] text-[#171717] border border-[#171717] hover:bg-[var(--ink-primary)] hover:text-[var(--bg-paper)] transition-colors"
+            >
+              <span>RESUME PDF</span>
+              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </a>
+            <Link
+              href="/#opening"
+              data-cursor="TOP ↑"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-[var(--rule-hairline)] hover:border-[var(--ink-primary)] transition-colors"
+            >
+              <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>INDEX</span>
+            </Link>
+          </div>
+        </div>
+      </footer>
     </article>
   );
 }

@@ -18,14 +18,14 @@ const archivoBlack = Archivo_Black({
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "700"],
   variable: "--font-grotesk",
   display: "swap",
 });
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "700"],
+  weight: ["400", "700"],
   variable: "--font-sans",
   display: "swap",
 });
@@ -40,7 +40,7 @@ const instrumentSerif = Instrument_Serif({
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "600"],
   variable: "--font-mono",
   display: "swap",
 });
@@ -72,19 +72,32 @@ export const metadata: Metadata = {
     "Nagarro",
   ],
   authors: [{ name: "Rahul Kumar" }],
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     title: "THE UNFINISHED — Rahul Kumar",
     description:
-      "An engineer in perpetual beta. Data. Systems. Intelligence. Software.",
+      "Data & AI systems engineer at Nagarro. Building governed data platforms, Snowflake FinOps, and systems tooling.",
+    url: "/",
     type: "website",
     locale: "en_IN",
     siteName: "THE UNFINISHED",
+    images: [
+      {
+        url: "/og-image.jpg",
+        width: 1200,
+        height: 630,
+        alt: "THE UNFINISHED — Rahul Kumar, Data & AI Systems Engineer",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "THE UNFINISHED — Rahul Kumar",
     description:
-      "I'm not a collection of skills. I'm a collection of things I've figured out how to build.",
+      "Data & AI systems engineer at Nagarro. Building governed data platforms, Snowflake FinOps, and systems tooling.",
+    images: ["/og-image.jpg"],
   },
   robots: {
     index: true,

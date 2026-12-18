@@ -6,11 +6,17 @@
   --bg-elevated: #FAF8F3;
   --ink-primary: #171717;
   --ink-secondary: #5A5954;
-  --ink-muted: #858585;
+  --ink-muted: #68665F;
   --accent-lime: #D7FF3F;
   --accent-red: #E34234;
+  --accent-red-text: #B82D22;
   --rule-hairline: rgba(23, 23, 23, 0.16);
   --rule-strong: rgba(23, 23, 23, 0.85);
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --focus-ring: #171717;
+  --scrollbar-track: #EAE5D9;
+  --scrollbar-thumb: rgba(23, 23, 23, 0.28);
+  --scrollbar-thumb-hover: rgba(23, 23, 23, 0.55);
 }
 
 html[data-specimen="true"] {
@@ -19,11 +25,16 @@ html[data-specimen="true"] {
   --bg-elevated: #191917;
   --ink-primary: #F4F1E9;
   --ink-secondary: #B4B0A6;
-  --ink-muted: #858585;
+  --ink-muted: #8E8A82;
   --accent-lime: #D7FF3F;
   --accent-red: #E34234;
+  --accent-red-text: #F05A4E;
   --rule-hairline: rgba(244, 241, 233, 0.18);
   --rule-strong: rgba(244, 241, 233, 0.85);
+  --focus-ring: #D7FF3F;
+  --scrollbar-track: #1E1E1C;
+  --scrollbar-thumb: rgba(244, 241, 233, 0.24);
+  --scrollbar-thumb-hover: rgba(215, 255, 63, 0.65);
 }
 
 @layer base {
@@ -31,16 +42,19 @@ html[data-specimen="true"] {
     background-color: var(--bg-paper);
     color: var(--ink-primary);
     font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
-    scroll-behavior: smooth;
+    scroll-padding-top: 3.5rem;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
+    transition: background-color 280ms var(--ease-editorial), color 280ms var(--ease-editorial);
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    scrollbar-width: thin;
   }
 
   body {
     background-color: var(--bg-paper);
     color: var(--ink-primary);
-    overflow-x: hidden;
-    transition: background-color 280ms ease, color 280ms ease;
+    overflow-x: clip;
+    transition: background-color 280ms var(--ease-editorial), color 280ms var(--ease-editorial);
   }
 
   ::selection {
@@ -49,10 +63,27 @@ html[data-specimen="true"] {
   }
 
   :focus-visible {
-    outline: 2px solid var(--ink-primary);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 3px;
-    background-color: var(--accent-lime);
-    color: #171717;
+  }
+
+  /* Subtle editorial scrollbar (WebKit/Chromium) */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border: 2px solid var(--scrollbar-track);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
   }
 }
 
@@ -80,6 +111,22 @@ html[data-specimen="true"] .font-display {
   font-weight: 400;
 }
 
+/* Guarantee WCAG AA contrast for red text tokens in both themes */
+@layer utilities {
+  .text-\[\#E34234\] {
+    color: var(--accent-red-text);
+  }
+}
+
+/* Scroll progress bar token coloring (Paper vs Specimen) */
+.scroll-progress-fill {
+  background-color: #171717;
+}
+
+html[data-specimen="true"] .scroll-progress-fill {
+  background-color: #D7FF3F;
+}
+
 /* Subtle paper grain using pure CSS repeating gradient (no external image overhead) */
 .paper-grain {
   background-image: radial-gradient(rgba(23, 23, 23, 0.045) 0.5px, transparent 0.5px);
@@ -103,7 +150,7 @@ html[data-grid="true"] .swiss-grid-overlay {
   display: block;
 }
 
-/* Hide native cursor only on desktop fine pointer when custom cursor is mounted */
+/* Hide native cursor only on desktop fine pointer when custom cursor is active */
 @media (hover: hover) and (pointer: fine) {
   html.custom-cursor-active,
   html.custom-cursor-active * {
@@ -129,13 +176,44 @@ html[data-grid="true"] .swiss-grid-overlay {
   background-color: currentColor;
   transform: scaleX(0);
   transform-origin: right center;
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 240ms var(--ease-editorial);
 }
 
 .editorial-link:hover::after,
 .editorial-link:focus-visible::after {
   transform: scaleX(1);
   transform-origin: left center;
+}
+
+/* Lightweight editorial reveal & tab panel keyframes */
+@keyframes editorial-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes specimen-panel-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.editorial-fade-up {
+  animation: editorial-fade-up 520ms var(--ease-editorial) both;
+}
+
+.specimen-panel-in {
+  animation: specimen-panel-in 260ms var(--ease-editorial) both;
 }
 
 /* Reduced motion safeguards */
@@ -151,6 +229,13 @@ html[data-grid="true"] .swiss-grid-overlay {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .editorial-fade-up,
+  .specimen-panel-in {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
 
   html.custom-cursor-active,

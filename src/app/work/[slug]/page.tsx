@@ -13,6 +13,13 @@ export async function generateStaticParams() {
   }));
 }
 
+const COVER_IMAGE_DIMENSIONS: Record<string, { width: number; height: number }> = {
+  wide: { width: 1248, height: 832 },
+  editorial: { width: 1248, height: 832 },
+  portrait: { width: 864, height: 1152 },
+  square: { width: 1024, height: 1024 },
+};
+
 export async function generateMetadata({
   params,
 }: WorkPageProps): Promise<Metadata> {
@@ -25,12 +32,43 @@ export async function generateMetadata({
     };
   }
 
+  const canonicalPath = `/work/${project.slug}/`;
+  const description = project.cardSummary ?? project.shortDescription;
+  const socialTitle = `${project.number} ${project.title} — THE UNFINISHED`;
+  const dims = COVER_IMAGE_DIMENSIONS[project.aspectRatio] ?? {
+    width: 1200,
+    height: 630,
+  };
+  const imageAlt = project.altText ?? project.coverCaption;
+
   return {
     title: `${project.number} ${project.title}`,
-    description: project.shortDescription,
+    description,
+    alternates: {
+      canonical: canonicalPath,
+    },
     openGraph: {
-      title: `${project.title} — THE UNFINISHED`,
-      description: project.shortDescription,
+      title: socialTitle,
+      description,
+      url: canonicalPath,
+      type: "article",
+      siteName: "THE UNFINISHED",
+      locale: "en_IN",
+      ...(project.lastUpdated ? { modifiedTime: project.lastUpdated } : {}),
+      images: [
+        {
+          url: project.coverImage,
+          width: dims.width,
+          height: dims.height,
+          alt: imageAlt,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: socialTitle,
+      description,
+      images: [project.coverImage],
     },
   };
 }

@@ -1,6 +1,5 @@
 /**
  * Centralized identity, editorial copy, and contact configuration.
- * Update placeholders marked [CONFIGURABLE] before publishing.
  */
 export interface ProfileConfig {
   publicationTitle: string;
@@ -8,6 +7,13 @@ export interface ProfileConfig {
   centralPhilosophy: string;
   engineerName: string;
   metadataLine: string;
+  statusLine?: string;
+  proofHighlights?: Array<{
+    value: string;
+    label: string;
+    href?: string;
+  }>;
+  engagementLine?: string;
   edition: {
     volume: string;
     year: string;
@@ -38,7 +44,6 @@ export interface ProfileConfig {
     /** Optional phone number from resume; set null to hide */
     phone: string | null;
     githubUrl: string;
-    /** [CONFIGURABLE] Replace with exact LinkedIn profile URL */
     linkedinUrl: string;
     /** Place resume PDF in /public and update path here */
     resumePath: string;
@@ -58,7 +63,28 @@ export const PROFILE: ProfileConfig = {
   centralPhilosophy:
     "I'm not a collection of skills. I'm a collection of things I've figured out how to build.",
   engineerName: "Rahul Kumar",
-  metadataLine: "INDEPENDENT ENGINEER / INDIA / VOL. 001 / 2026",
+  metadataLine: "ASSOCIATE ENGINEER @ NAGARRO / INDIA (IST) / VOL. 001 / 2026",
+  statusLine:
+    "Building governed data platforms & Snowflake FinOps — open to data, AI, and systems conversations.",
+  proofHighlights: [
+    {
+      value: "~48%",
+      label: "Peak disk reduction in Unpackr benchmarks",
+      href: "/work/unpackr/",
+    },
+    {
+      value: "50+",
+      label: "Modular desktop tools in OS_Agent",
+      href: "/work/os-agent/",
+    },
+    {
+      value: "25+",
+      label: "Integration tests validating myvcs",
+      href: "/work/myvcs/",
+    },
+  ],
+  engagementLine:
+    "Open to full-time data & AI systems roles, architecture reviews, and select engineering builds.",
   edition: {
     volume: "VOL. 001",
     year: "2026",

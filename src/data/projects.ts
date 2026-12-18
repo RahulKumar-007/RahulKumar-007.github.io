@@ -31,6 +31,16 @@ export interface ProjectCaseStudy {
   /** Path to bespoke editorial cover artwork in /public */
   coverImage: string;
   coverCaption: string;
+  /** Descriptive alt text for the bespoke editorial cover artwork */
+  altText?: string;
+  /** Concise verified proof line for homepage spreads and index cards */
+  proofMetric?: string;
+  /** Tighter 1-2 sentence summary distinct from full role bullets */
+  cardSummary?: string;
+  /** Verified public links (e.g., GitHub repo) */
+  links?: Array<{ label: string; url: string }>;
+  /** ISO date string (YYYY-MM-DD) for sitemap and article metadata */
+  lastUpdated?: string;
   /** External repo or live URL if public; null for proprietary/internal work */
   externalUrl: string | null;
   roleAndContributions: string[];
@@ -84,6 +94,12 @@ export const PROJECTS: ProjectCaseStudy[] = [
     featured: true,
     coverImage: "/images/projects/supply-view.jpg",
     coverCaption: "FIG 001 — SUPPLY CHAIN MEDALLION & SEMANTIC LAYER TOPOLOGY",
+    altText:
+      "Isometric architectural diagram on warm cream paper showing dark slate stepped lakehouse slabs surrounding a luminous lime geometric semantic-layer core, with fine crosshair lineage lines and a red target reticle.",
+    proofMetric: "Medallion lakehouse · Governed semantic layer · NL AI analyst",
+    cardSummary:
+      "End-to-end supply chain analytics platform unifying multi-source ERP feeds under one governed metric contract so BI dashboards and natural-language AI queries agree on every number.",
+    lastUpdated: "2026-12-01",
     externalUrl: null,
     roleAndContributions: [
       "Contributed to ETL pipeline development and data integration connectors consolidating multi-source supply chain feeds.",
@@ -127,18 +143,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
       "The hardest problem in enterprise AI analytics is rarely the language model — it is agreeing on what a metric actually means.",
       "Explicit data contracts and clear lineage make AI-assisted querying explainable to non-technical stakeholders.",
     ],
-    editablePlaceholders: [
-      {
-        field: "Scale & Throughput",
-        placeholder:
-          "[CONFIGURABLE: Add number of integrated connectors, daily row volume, or refresh SLA if cleared for disclosure.]",
-      },
-      {
-        field: "Deployment & Team Scope",
-        placeholder:
-          "[CONFIGURABLE: Specify workspace count, stakeholder teams, or pilot deployment status.]",
-      },
-    ],
+    editablePlaceholders: [],
     architecture: {
       title: "END-TO-END SUPPLY VIEW DATA & AI FLOW",
       caption: "Click or inspect any node to examine engineering boundaries.",
@@ -216,6 +221,12 @@ export const PROJECTS: ProjectCaseStudy[] = [
     featured: true,
     coverImage: "/images/projects/snowflake-finops.jpg",
     coverCaption: "FIG 002 — NATIVE IN-ACCOUNT COMPUTE, STORAGE & QUERY TELEMETRY",
+    altText:
+      "Dark obsidian architectural plate with stacked translucent slate layers framed by a crisp hairline cube, intersected diagonally by a glowing lime beam rising into a red wireframe prism representing anomaly spikes.",
+    proofMetric: "In-account native app · Zero external telemetry egress",
+    cardSummary:
+      "Snowflake-native FinOps console surfacing warehouse, serverless, storage, and query-level spend directly inside the account with anomaly triage and AI-assisted optimization briefs.",
+    lastUpdated: "2026-12-01",
     externalUrl: null,
     roleAndContributions: [
       "Developed a Snowflake Native FinOps application surfacing visibility into compute, storage, and query-level spend directly inside the Snowflake account.",
@@ -257,18 +268,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
       "Cost visibility alone rarely changes behavior; tying spend directly to specific warehouses, users, and query patterns makes optimization actionable.",
       "Operating within Snowflake Native App privilege boundaries forces clean, minimal permission design from day one.",
     ],
-    editablePlaceholders: [
-      {
-        field: "Identified Optimization Impact",
-        placeholder:
-          "[CONFIGURABLE: Add verified % waste reduction or warehouse optimization metrics if permitted.]",
-      },
-      {
-        field: "App Distribution",
-        placeholder:
-          "[CONFIGURABLE: Specify internal deployment vs Snowflake Marketplace / client rollout status.]",
-      },
-    ],
+    editablePlaceholders: [],
     architecture: {
       title: "SNOWFLAKE NATIVE FINOPS ARCHITECTURE",
       caption: "In-account telemetry processing without external egress.",
@@ -347,6 +347,18 @@ export const PROJECTS: ProjectCaseStudy[] = [
     featured: true,
     coverImage: "/images/projects/os-agent.jpg",
     coverCaption: "FIG 003 — POLICY-GATED AGENTIC EXECUTION PIPELINE",
+    altText:
+      "Overhead studio flat-lay on cream paper showing modular brushed aluminum plates, precision aperture irises, and knurled dials flanking a matte black core clamped by a lime anodized bracket and red lock pin.",
+    proofMetric: "50+ modular OS tools · 100% local LLM execution",
+    cardSummary:
+      "Privacy-first desktop assistant connecting local LLMs (LM Studio, Ollama) to policy-gated filesystem, Git, OCR, semantic search, and PTY terminal workflows over FastAPI WebSockets.",
+    links: [
+      {
+        label: "GitHub Repository",
+        url: "https://github.com/RahulKumar-007/OS_Agent",
+      },
+    ],
+    lastUpdated: "2026-11-15",
     externalUrl: "https://github.com/RahulKumar-007/OS_Agent",
     roleAndContributions: [
       "Built a privacy-first AI desktop assistant powered by local LLMs (LM Studio, Ollama, OpenAI-compatible) for file management, search, and OS automation without cloud dependency.",
@@ -390,13 +402,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
       "Deterministic path resolution, explicit tool contracts, and approval gates matter far more for local-LLM reliability than elaborate system prompts.",
       "Combining semantic search and OCR with traditional deterministic tools makes local desktop automation genuinely practical.",
     ],
-    editablePlaceholders: [
-      {
-        field: "Supported Models & Benchmarks",
-        placeholder:
-          "[CONFIGURABLE: Add tested local model baselines or tool latency notes if desired.]",
-      },
-    ],
+    editablePlaceholders: [],
     architecture: {
       title: "OS_AGENT EXECUTION & GUARDRAIL PIPELINE",
       caption: "Local inference paired with policy-gated desktop tooling.",
@@ -465,6 +471,12 @@ export const PROJECTS: ProjectCaseStudy[] = [
     featured: true,
     coverImage: "/images/projects/semantic-ad.jpg",
     coverCaption: "FIG 004 — VISUAL EMBEDDINGS & SEMANTIC TRAVEL AD PIPELINE",
+    altText:
+      "Brutalist concrete colonnade and reflecting pool sliced into a photographic patch grid on cream paper, overlaid with circular crosshair guides, lime bounding-box brackets, and a centered red reticle.",
+    proofMetric: "DINOv2 vision embeddings · PWA & SEO/SEM funnels",
+    cardSummary:
+      "MakeMyTrip internship work pairing funnel behavioral analytics with DINOv2 image embeddings and hybrid rule matching to deduplicate travel inventory and ground automated ad creative.",
+    lastUpdated: "2025-07-31",
     externalUrl: null,
     roleAndContributions: [
       "Conducted product analytics, customer segmentation, and behavioral funnel analysis across Desktop PWA and SEO/SEM user journeys.",
@@ -503,18 +515,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
       "In applied ML, data hygiene and deduplication upstream dictate how useful downstream generation can ever be.",
       "Product analytics and ML modeling sharpen each other: knowing where users drop off tells you what the model actually needs to solve.",
     ],
-    editablePlaceholders: [
-      {
-        field: "Experiment Outcomes",
-        placeholder:
-          "[CONFIGURABLE: Add internal CTR / conversion / deduplication benchmark numbers only if approved for public sharing.]",
-      },
-      {
-        field: "Creative Templates & Scope",
-        placeholder:
-          "[CONFIGURABLE: Add channel scope or campaign format specifics if desired.]",
-      },
-    ],
+    editablePlaceholders: [],
     architecture: {
       title: "SEMANTIC INVENTORY & AD GENERATION WORKFLOW",
       caption: "Internship experimentation pipeline uniting analytics, vision embeddings, and generation.",
@@ -593,6 +594,34 @@ export const PROJECTS: ProjectCaseStudy[] = [
     featured: false,
     coverImage: "/images/projects/unpackr.jpg",
     coverCaption: "FIG 005 — INWARD 4KB BLOCK-ALIGNED HOLE-PUNCHING STATE MACHINE",
+    altText:
+      "Minimalist studio shot on matte charcoal surface showing a linear row of machined metallic storage blocks bookended by lime headers and a red central directory, with hollow carved slots in the middle representing reclaimed 4KB holes.",
+    proofMetric: "~48% peak disk reduction · crates.io · Homebrew · Releases",
+    cardSummary:
+      "Rust archive extraction engine eliminating the classic 2× disk overhead via inward 4KB fallocate hole-punching, crash-safe write-ahead manifests, and CRC-32 atomic commits.",
+    links: [
+      {
+        label: "GitHub Repository",
+        url: "https://github.com/RahulKumar-007/Unpackr",
+      },
+      {
+        label: "crates.io",
+        url: "https://crates.io/crates/unpackr",
+      },
+      {
+        label: "docs.rs",
+        url: "https://docs.rs/unpackr",
+      },
+      {
+        label: "Homebrew Tap",
+        url: "https://github.com/RahulKumar-007/homebrew-tap",
+      },
+      {
+        label: "Releases",
+        url: "https://github.com/RahulKumar-007/Unpackr/releases",
+      },
+    ],
+    lastUpdated: "2026-11-20",
     externalUrl: "https://github.com/RahulKumar-007/Unpackr",
     roleAndContributions: [
       "Built the high-performance extraction engine and native desktop application in Rust.",
@@ -669,7 +698,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
     },
     marginAnnotation: {
       code: "M.05",
-      note: "Benchmark verified from resume: ~48% peak storage footprint reduction via inward 4KB hole-punching.",
+      note: "In local benchmarks, inward 4KB hole-punching cut peak extraction disk usage by ~48% while keeping every ZIP header intact for crash recovery.",
     },
   },
   {
@@ -691,6 +720,18 @@ export const PROJECTS: ProjectCaseStudy[] = [
     featured: false,
     coverImage: "/images/projects/myvcs.jpg",
     coverCaption: "FIG 006 — SHA-256 OBJECT STORE & COMMIT DAG ENGINE",
+    altText:
+      "Overhead minimalist photograph on cream paper depicting a matte black physical commit DAG track branching from a single origin disk through cylindrical node junctions to a lime head block and a red unreachable orphan branch.",
+    proofMetric: "C++17 from scratch · 25+ integration tests",
+    cardSummary:
+      "Content-addressed version control system built from scratch with embedded SHA-256 hashing, zlib object compression, commit DAG merges, stash, diff, and reachability garbage collection.",
+    links: [
+      {
+        label: "GitHub Repository",
+        url: "https://github.com/RahulKumar-007/Version_Control_System",
+      },
+    ],
+    lastUpdated: "2026-10-15",
     externalUrl: "https://github.com/RahulKumar-007/Version_Control_System",
     roleAndContributions: [
       "Engineered content-addressed object storage from scratch in C++17 using embedded SHA-256 hashing and zlib compression.",
